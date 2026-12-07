@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESL Balloon Speaking Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #e0f2fe 78%, #bbf7d0 78%, #86efac 90%, #4ade80 100%);
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Gentle floating clouds */
+    @keyframes driftCloud {
+      0% { transform: translateX(-180px); }
+      100% { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(14, 116, 144, 0.08));
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    /* Balloon floating animation */
+    @keyframes floatBob {
+      0%, 100% {
+        transform: translateY(0px) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(-13px) rotate(2.5deg);
+      }
+    }
+
+    .balloon-wrapper {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      animation: floatBob var(--float-dur, 4s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+      z-index: 10;
+    }
+
+    .balloon-wrapper:hover {
+      z-index: 25;
+      filter: brightness(1.06) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18));
+    }
+
+    .balloon-wrapper:hover .balloon-inner {
+      transform: scale(1.12);
+    }
+
+    .balloon-inner {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+
+    /* Pop particle burst */
+    @keyframes particleBurst {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .pop-particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 60;
+      animation: particleBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Flying candy animation */
+    @keyframes candyPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.18) rotate(180deg); }
+    }
+
+    .flying-candy {
+      position: fixed;
+      z-index: 70;
+      pointer-events: none;
+      transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.72s cubic-bezier(0.55, 0.055, 0.675, 0.19),
+                  transform 0.72s ease-in;
+    }
+
+    /* Modal entrance */
+    @keyframes modalPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-card {
+      animation: modalPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Jar wiggle on candy land */
+    @keyframes jarBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.07, 0.94) rotate(-2deg); }
+      55% { transform: scale(0.96, 1.05) rotate(2deg); }
+      80% { transform: scale(1.02, 0.99) rotate(-1deg); }
+    }
+
+    .jar-bounce {
+      animation: jarBounce 0.45s ease-out;
+    }
+
+    /* Custom subtle scrollbar for small viewports in modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <!-- Decorative Rolling Hills Background -->
+  <svg class="fixed bottom-0 left-0 w-full h-[34vh] pointer-events-none z-0" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="#86efac" d="M0,160 C320,240 520,80 860,150 C1140,208 1300,110 1440,140 L1440,320 L0,320 Z"></path>
+    <path fill="#4ade80" d="M0,210 C280,150 640,270 980,190 C1200,140 1340,210 1440,195 L1440,320 L0,320 Z"></path>
+    <path fill="#22c55e" d="M0,255 C420,225 840,295 1440,245 L1440,320 L0,320 Z"></path>
+  </svg>
+
+  <!-- Animated Clouds Layer -->
+  <div id="clouds-layer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- Top HUD Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 pointer-events-none">
+    <!-- Title Badge -->
+    <div class="pointer-events-auto flex items-center gap-2.5 bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-md border border-white/80">
+      <span class="text-2xl">🎈</span>
+      <div>
+        <h1 class="font-display text-base sm:text-lg font-bold text-slate-800 leading-tight">Balloon Speaking Field</h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">Click any balloon to discuss &amp; earn candies</p>
+      </div>
+    </div>
+
+    <!-- Right Controls: Counter, Sound Toggle, Reset -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3">
+      <div class="bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-md border border-white/80 flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-600">Balloons left:</span>
+        <span id="remaining-count" class="font-display text-base sm:text-lg font-bold text-sky-600">31</span>
+        <span class="text-xs text-slate-400 font-medium">/ 31</span>
+      </div>
+
+      <button id="sound-toggle" type="button" title="Toggle Sound Effects"
+        class="bg-white/90 hover:bg-white active:scale-95 transition-all backdrop-blur-md p-2.5 rounded-2xl shadow-md border border-white/80 text-slate-700 text-base cursor-pointer">
+        🔊
+      </button>
+
+      <button id="reset-btn" type="button"
+        class="bg-amber-400 hover:bg-amber-500 active:scale-95 transition-all text-slate-900 font-display font-semibold text-sm px-4 py-2.5 rounded-2xl shadow-md border-b-4 border-amber-600 cursor-pointer flex items-center gap-1.5">
+        <span>🔄</span>
+        <span>Reset Game</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Balloon Field Container -->
+  <main id="balloon-field" class="relative w-full h-full z-10 overflow-hidden"></main>
+
+  <!-- Bottom-Right Glass Candy Jar -->
+  <div id="candy-jar-container" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-6 z-30 flex flex-col items-center pointer-events-auto">
+    <!-- Candy Count Badge -->
+    <div class="mb-1.5 bg-white/95 backdrop-blur-md px-3.5 py-1 rounded-full shadow-lg border-2 border-pink-200 flex items-center gap-1.5">
+      <span class="text-base">🍬</span>
+      <span id="candy-count" class="font-display text-lg sm:text-xl font-bold text-pink-600">0</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Candies</span>
+    </div>
+
+    <!-- Glass Jar SVG + Accumulated Candies -->
+    <div id="jar-visual" class="relative w-28 h-36 sm:w-36 sm:h-44 drop-shadow-xl">
+      <svg viewBox="0 0 160 200" class="w-full h-full overflow-visible">
+        <defs>
+          <clipPath id="jar-interior-clip">
+            <path d="M 32 52 Q 20 62 20 82 L 20 168 Q 20 186 40 186 L 120 186 Q 140 186 140 168 L 140 82 Q 140 62 128 52 Z" />
+          </clipPath>
+          <linearGradient id="glass-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.65)" />
+            <stop offset="22%" stop-color="rgba(255,255,255,0.18)" />
+            <stop offset="80%" stop-color="rgba(255,255,255,0.12)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0.55)" />
+          </linearGradient>
+          <linearGradient id="lid-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f43f5e" />
+            <stop offset="100%" stop-color="#be123c" />
+          </linearGradient>
+        </defs>
+
+        <!-- Jar Back Glass -->
+        <path d="M 32 52 Q 20 62 20 82 L 20 168 Q 20 186 40 186 L 120 186 Q 140 186 140 168 L 140 82 Q 140 62 128 52 Z"
+              fill="rgba(255, 255, 255, 0.38)" stroke="#94a3b8" stroke-width="3" />
+
+        <!-- Accumulated Candies Layer (Clipped inside jar) -->
+        <g id="jar-candies-layer" clip-path="url(#jar-interior-clip)"></g>
+
+        <!-- Jar Front Glass Reflection & Highlights -->
+        <path d="M 32 52 Q 20 62 20 82 L 20 168 Q 20 186 40 186 L 120 186 Q 140 186 140 168 L 140 82 Q 140 62 128 52 Z"
+              fill="url(#glass-grad)" stroke="#e2e8f0" stroke-width="3.5" pointer-events="none" />
+
+        <!-- Curved Specular Highlight -->
+        <path d="M 33 74 L 33 162" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round" pointer-events="none" />
+        <path d="M 127 82 L 127 148" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" pointer-events="none" />
+
+        <!-- Jar Neck Rim -->
+        <rect x="34" y="40" width="92" height="12" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" />
+
+        <!-- Decorative Jar Lid -->
+        <rect x="28" y="22" width="104" height="20" rx="8" fill="url(#lid-grad)" stroke="#9f1239" stroke-width="2.5" />
+        <rect x="36" y="25" width="88" height="5" rx="2.5" fill="rgba(255,255,255,0.35)" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Discussion Modal Overlay -->
+  <div id="discussion-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/55 backdrop-blur-sm">
+    <div class="modal-card relative w-full max-w-2xl max-h-[92vh] overflow-y-auto modal-scroll bg-white rounded-3xl shadow-2xl border-4 border-sky-200 p-5 sm:p-8">
+      
+      <!-- Top Row: Balloon Badge & Close Button -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="modal-balloon-dot" class="w-5 h-5 rounded-full inline-block shadow-inner border border-black/10"></span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Speaking Prompt</span>
+        </div>
+        <button id="close-modal-btn" type="button" title="Close without popping"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-lg transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Prompt Statement Box -->
+      <div class="bg-gradient-to-br from-sky-50 via-indigo-50 to-purple-50 border-2 border-sky-200/80 rounded-2xl p-5 sm:p-6 mb-5 shadow-sm">
+        <p id="modal-statement" class="font-display text-xl sm:text-2xl md:text-[26px] font-semibold text-slate-800 leading-snug text-center">
+          <!-- Statement injected here -->
+        </p>
+      </div>
+
+      <!-- Exact Instructions & PREP Pattern -->
+      <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-6 text-slate-700 text-sm sm:text-[15px] leading-relaxed">
+        <p class="font-medium text-slate-800 mb-2">
+          Discuss the question, supporting your point of view with at least three sentences. Ask your interlocutor at least one follow-up question.
+        </p>
+        <p class="text-slate-700 mb-2">
+          If you're struggling to produce a longer stretch of connected speech, follow the PREP pattern:
+        </p>
+        <ul class="space-y-1 pl-2 font-medium text-slate-800">
+          <li>- <span class="font-bold text-amber-700">P</span> – Point</li>
+          <li>- <span class="font-bold text-amber-700">R</span> – Reason</li>
+          <li>- <span class="font-bold text-amber-700">E</span> – Example</li>
+          <li>- <span class="font-bold text-amber-700">P</span> – Point (rephrased)</li>
+        </ul>
+      </div>
+
+      <!-- Horizontal 3-Point Scale -->
+      <div class="mb-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
+          How well did you speak? Choose your fluency level:
+        </p>
+
+        <div id="rating-scale" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <!-- Option 1 -->
+          <button type="button" data-rating="1"
+            class="rating-option group flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 transition-all cursor-pointer">
+            <span class="font-display text-lg sm:text-xl font-bold text-slate-700 group-hover:text-sky-700 mb-1">1</span>
+            <span class="text-2xl sm:text-3xl mb-1 transition-transform group-hover:scale-110">🤖</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-700 text-center leading-tight">Robot mode</span>
+            <span class="mt-1.5 text-[11px] font-semibold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full border border-pink-200">+1 🍬</span>
+          </button>
+
+          <!-- Option 2 -->
+          <button type="button" data-rating="2"
+            class="rating-option group flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 transition-all cursor-pointer">
+            <span class="font-display text-lg sm:text-xl font-bold text-slate-700 group-hover:text-sky-700 mb-1">2</span>
+            <span class="text-2xl sm:text-3xl mb-1 transition-transform group-hover:scale-110">🦾</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-700 text-center leading-tight">Semi-human</span>
+            <span class="mt-1.5 text-[11px] font-semibold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full border border-pink-200">+2 🍬</span>
+          </button>
+
+          <!-- Option 3 -->
+          <button type="button" data-rating="3"
+            class="rating-option group flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 transition-all cursor-pointer">
+            <span class="font-display text-lg sm:text-xl font-bold text-slate-700 group-hover:text-sky-700 mb-1">3</span>
+            <span class="text-2xl sm:text-3xl mb-1 transition-transform group-hover:scale-110">🗣️</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-700 text-center leading-tight">Human mode</span>
+            <span class="mt-1.5 text-[11px] font-semibold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full border border-pink-200">+3 🍬</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="flex flex-col items-center">
+        <button id="pop-balloon-btn" type="button" disabled
+          class="w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl font-display text-lg font-bold tracking-wide transition-all
+                 bg-slate-200 text-slate-400 border-b-4 border-slate-300 cursor-not-allowed">
+          Rate and pop the balloon
+        </button>
+        <p id="rating-hint" class="text-xs text-slate-400 mt-2 font-medium">
+          Select 1, 2, or 3 above to unlock popping
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Celebration Modal -->
+  <div id="completion-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="modal-card w-full max-w-md bg-white rounded-3xl shadow-2xl border-4 border-amber-300 p-7 text-center">
+      <div class="text-6xl mb-3">🎉🍬🎈</div>
+      <h2 class="font-display text-3xl font-bold text-slate-800 mb-2">All Balloons Popped!</h2>
+      <p class="text-slate-600 text-base mb-5">
+        Fantastic speaking practice! You completed all 31 discussion prompts and filled the candy jar.
+      </p>
+      <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl py-4 px-6 mb-6 inline-block">
+        <div class="text-xs font-bold uppercase tracking-wider text-pink-500 mb-1">Total Candies Collected</div>
+        <div class="font-display text-4xl font-bold text-pink-600 flex items-center justify-center gap-2">
+          <span>🍬</span>
+          <span id="final-candy-score">0</span>
+          <span class="text-lg text-pink-400 font-semibold">/ 93</span>
+        </div>
+      </div>
+      <div>
+        <button id="play-again-btn" type="button"
+          class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-95 text-white font-display text-xl font-bold py-4 px-8 rounded-2xl shadow-lg border-b-4 border-emerald-700 transition-all cursor-pointer">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT LIST OF 31 DISCUSSION STATEMENTS
+    // =========================================================================
+    const STATEMENTS = [
+      "It was … that I hated the most as a child.",
+      "It’s … that I’m going to teach my kids.",
+      "What I realized as I became older is …",
+      "What worries me about the future is …",
+      "What surprises/annoys me about people is …",
+      "What the world needs is …",
+      "What I really need these days is …",
+      "All it takes to make me happy is …",
+      "It’s … in my company that really …",
+      "It’s … that I find difficult (in X).",
+      "All I’ve ever wanted to do was/is …",
+      "What I fail to understand is …",
+      "The reason why I started learning English was …",
+      "It was … who taught me …",
+      "What I like the most about living in [city] is ...",
+      "It is [a place] that I've always wanted to visit.",
+      "What I would find most difficult if I lived abroad is ...",
+      "What [city] needs the most at the moment is ...",
+      "Something really valuable that I've learned in life is ...",
+      "It is [book / film / series] that i always recommend watching / reading.",
+      "If you want to stay in shape, what you need to do is ...",
+      "It is [a day/event/time] that I will never forget.",
+      "It is [person] who I really look up to.",
+      "It is ... that I dream of doing before I die.",
+      "If you want to improve your English, all you need to do is ...",
+      "One thing I would find the most difficult if I were of the opposite gender would be ...",
+      "What I can't stand about living in [city] is ...",
+      "What I like most about my job is ...",
+      "If you want to make money, the first thing you need to do is ...",
+      "Something that really annoys me is ...",
+      "What I like the least about my job is ..."
+    ];
+
+    // Vibrant, cheerful balloon color palettes (main fill, lighter highlight, darker rim)
+    const BALLOON_COLORS = [
+      { name: 'Coral Red',    fill: '#f43f5e', light: '#fda4af', dark: '#be123c' },
+      { name: 'Sunny Amber',  fill: '#f59e0b', light: '#fde68a', dark: '#b45309' },
+      { name: 'Emerald',      fill: '#10b981', light: '#6ee7b7', dark: '#047857' },
+      { name: 'Sky Blue',     fill: '#0ea5e9', light: '#7dd3fc', dark: '#0369a1' },
+      { name: 'Vivid Purple', fill: '#8b5cf6', light: '#c4b5fd', dark: '#5b21b6' },
+      { name: 'Hot Pink',     fill: '#ec4899', light: '#f9a8d4', dark: '#9d174d' },
+      { name: 'Tangerine',    fill: '#f97316', light: '#fdba74', dark: '#c2410c' },
+      { name: 'Teal',         fill: '#14b8a6', light: '#5eead4', dark: '#0f766e' },
+      { name: 'Indigo',       fill: '#6366f1', light: '#a5b4fc', dark: '#3730a3' },
+      { name: 'Lime',         fill: '#84cc16', light: '#bef264', dark: '#4d7c0f' }
+    ];
+
+    // Bright candy wrapper & sweet colors
+    const CANDY_COLORS = [
+      { body: '#ff4d6d', stripe: '#fff0f3', wrapper: '#ff758f' },
+      { body: '#ffbe0b', stripe: '#ffffff', wrapper: '#fb5607' },
+      { body: '#06d6a0', stripe: '#e0fbfc', wrapper: '#118ab2' },
+      { body: '#8338ec', stripe: '#f3e8ff', wrapper: '#ff006e' },
+      { body: '#3a86ff', stripe: '#dbeafe', wrapper: '#00bbf9' },
+      { body: '#fb5607', stripe: '#ffedd5', wrapper: '#ffbe0b' }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE & DOM REFERENCES
+    // =========================================================================
+    let balloonsData = [];
+    let activeBalloonId = null;
+    let selectedRating = null;
+    let totalCandies = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const fieldEl = document.getElementById('balloon-field');
+    const remainingCountEl = document.getElementById('remaining-count');
+    const candyCountEl = document.getElementById('candy-count');
+    const jarCandiesLayer = document.getElementById('jar-candies-layer');
+    const jarVisualEl = document.getElementById('jar-visual');
+
+    const modalEl = document.getElementById('discussion-modal');
+    const modalStatementEl = document.getElementById('modal-statement');
+    const modalBalloonDotEl = document.getElementById('modal-balloon-dot');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const ratingOptions = document.querySelectorAll('.rating-option');
+    const popBalloonBtn = document.getElementById('pop-balloon-btn');
+    const ratingHintEl = document.getElementById('rating-hint');
+
+    const completionModalEl = document.getElementById('completion-modal');
+    const finalCandyScoreEl = document.getElementById('final-candy-score');
+    const playAgainBtn = document.getElementById('play-again-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle');
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL AUDIO FILES NEEDED)
+    // =========================================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playPopSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        // Short pitch-drop pop + noise burst
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.11);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function playCandyClinkSound(delaySec = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delaySec;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        // Pleasant glass/candy chime
+        const freqs = [1046.5, 1318.5, 1568.0]; // C6, E6, G6
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[Math.floor(Math.random() * freqs.length)], now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    // =========================================================================
+    // 4. CLOUDS & FIELD LAYOUT HELPERS
+    // =========================================================================
+    function createClouds() {
+      const cloudsLayer = document.getElementById('clouds-layer');
+      cloudsLayer.innerHTML = '';
+      const cloudConfigs = [
+        { top: '9%', width: 130, height: 42, duration: 48, delay: -10 },
+        { top: '20%', width: 175, height: 52, duration: 64, delay: -32 },
+        { top: '34%', width: 115, height: 36, duration: 42, delay: -5 },
+        { top: '14%', width: 150, height: 46, duration: 56, delay: -45 }
+      ];
+
+      cloudConfigs.forEach(cfg => {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.top = cfg.top;
+        cloud.style.width = `${cfg.width}px`;
+        cloud.style.height = `${cfg.height}px`;
+        cloud.style.animation = `driftCloud ${cfg.duration}s linear infinite`;
+        cloud.style.animationDelay = `${cfg.delay}s`;
+
+        // Puffy bumps via inline style tags or child spans
+        const puff1 = document.createElement('span');
+        puff1.style.cssText = `position:absolute; width:${cfg.width * 0.48}px; height:${cfg.width * 0.48}px; background:inherit; border-radius:50%; top:-${cfg.height * 0.45}px; left:${cfg.width * 0.16}px;`;
+        const puff2 = document.createElement('span');
+        puff2.style.cssText = `position:absolute; width:${cfg.width * 0.38}px; height:${cfg.width * 0.38}px; background:inherit; border-radius:50%; top:-${cfg.height * 0.3}px; right:${cfg.width * 0.16}px;`;
+
+        cloud.appendChild(puff1);
+        cloud.appendChild(puff2);
+        cloudsLayer.appendChild(cloud);
+      });
+    }
+
+    // Fisher-Yates shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Computes well-spaced organic positions for all 31 balloons across the screen,
+     * avoiding the top HUD bar and the bottom-right candy jar zone.
+     */
+    function computeBalloonPositions(count) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Safe playable area margins
+      const topMargin = vw < 640 ? 96 : 84;
+      const bottomMargin = vw < 640 ? 64 : 74;
+      const sideMargin = vw < 640 ? 28 : 48;
+
+      const usableW = Math.max(260, vw - sideMargin * 2);
+      const usableH = Math.max(320, vh - topMargin - bottomMargin);
+
+      // Determine grid dimensions close to screen aspect ratio
+      const aspect = usableW / usableH;
+      let cols = Math.round(Math.sqrt(count * aspect));
+      cols = Math.max(4, Math.min(9, cols));
+      let rows = Math.ceil(count / cols);
+
+      // Build candidate grid cells
+      const cells = [];
+      const cellW = usableW / cols;
+      const cellH = usableH / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = sideMargin + (c + 0.5) * cellW;
+          const cy = topMargin + (r + 0.5) * cellH;
+
+          // Exclude cells overlapping the bottom-right Candy Jar zone
+          const jarZoneLeft = vw - (vw < 640 ? 155 : 210);
+          const jarZoneTop = vh - (vw < 640 ? 205 : 250);
+          if (cx > jarZoneLeft && cy > jarZoneTop) {
+            continue;
+          }
+          cells.push({ cx, cy, cellW, cellH });
+        }
+      }
+
+      // If excluding the jar left fewer than 31 cells, subdivide or add extra organic slots
+      while (cells.length < count) {
+        const randX = sideMargin + Math.random() * (usableW - 40);
+        const randY = topMargin + Math.random() * (usableH - 40);
+        const jarZoneLeft = vw - (vw < 640 ? 155 : 210);
+        const jarZoneTop = vh - (vw < 640 ? 205 : 250);
+        if (!(randX > jarZoneLeft && randY > jarZoneTop)) {
+          cells.push({ cx: randX, cy: randY, cellW: 50, cellH: 50 });
+        }
+      }
+
+      // Pick first `count` cells in shuffled order so empty slots look natural
+      const selectedCells = shuffleArray(cells).slice(0, count);
+
+      return selectedCells.map(cell => {
+        const jitterX = (Math.random() - 0.5) * (cell.cellW * 0.42);
+        const jitterY = (Math.random() - 0.5) * (cell.cellH * 0.38);
+        return {
+          x: Math.max(sideMargin, Math.min(vw - sideMargin - 45, cell.cx + jitterX)),
+          y: Math.max(topMargin, Math.min(vh - bottomMargin - 65, cell.cy + jitterY))
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDER BALLOONS
+    // =========================================================================
+    function createBalloonSVG(colorObj, sizePx) {
+      const heightPx = Math.round(sizePx * 1.48);
+      return `
+        <svg width="${sizePx}" height="${heightPx}" viewBox="0 0 80 118" class="overflow-visible">
+          <!-- Dangling String -->
+          <path d="M 40 76 Q 34 90 42 102 T 38 117" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Balloon Knot -->
+          <polygon points="36,75 44,75 41,70 39,70" fill="${colorObj.dark}" />
+          <!-- Balloon Main Body -->
+          <path d="M 40 6 C 61 6 74 22 74 41 C 74 58 58 70 40 72 C 22 70 6 58 6 41 C 6 22 19 6 40 6 Z"
+                fill="${colorObj.fill}" stroke="${colorObj.dark}" stroke-width="1.5" />
+          <!-- Glossy Highlight -->
+          <ellipse cx="24" cy="26" rx="7" ry="13" transform="rotate(-24 24 26)" fill="${colorObj.light}" opacity="0.72" />
+          <circle cx="19" cy="42" r="2.6" fill="#ffffff" opacity="0.65" />
+        </svg>
+      `;
+    }
+
+    function renderBalloonField() {
+      fieldEl.innerHTML = '';
+      const vw = window.innerWidth;
+      const baseSize = vw < 640 ? 48 : vw < 1024 ? 58 : 66;
+
+      balloonsData.forEach(balloon => {
+        if (balloon.popped) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'balloon-wrapper';
+        wrapper.dataset.id = balloon.id;
+        wrapper.style.left = `${balloon.x - baseSize / 2}px`;
+        wrapper.style.top = `${balloon.y - baseSize / 2}px`;
+        wrapper.style.setProperty('--float-dur', `${balloon.floatDur}s`);
+        wrapper.style.setProperty('--float-delay', `${balloon.floatDelay}s`);
+
+        const inner = document.createElement('div');
+        inner.className = 'balloon-inner relative flex items-center justify-center';
+        inner.innerHTML = createBalloonSVG(balloon.color, baseSize);
+
+        wrapper.appendChild(inner);
+        wrapper.addEventListener('click', () => openBalloonModal(balloon.id));
+        fieldEl.appendChild(wrapper);
+      });
+
+      updateRemainingCounter();
+    }
+
+    function updateRemainingCounter() {
+      const remaining = balloonsData.filter(b => !b.popped).length;
+      remainingCountEl.textContent = remaining;
+    }
+
+    // =========================================================================
+    // 6. MODAL INTERACTION & RATING SCALE
+    // =========================================================================
+    function openBalloonModal(balloonId) {
+      const balloon = balloonsData.find(b => b.id === balloonId);
+      if (!balloon || balloon.popped) return;
+
+      activeBalloonId = balloonId;
+      selectedRating = null;
+
+      // Set statement & balloon color indicator
+      modalStatementEl.textContent = balloon.statement;
+      modalBalloonDotEl.style.backgroundColor = balloon.color.fill;
+
+      // Reset rating UI
+      resetRatingSelection();
+
+      // Show modal
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+    }
+
+    function closeBalloonModal() {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      activeBalloonId = null;
+      selectedRating = null;
+    }
+
+    function resetRatingSelection() {
+      ratingOptions.forEach(btn => {
+        btn.classList.remove(
+          'border-sky-500', 'bg-sky-50', 'ring-4', 'ring-sky-200', 'scale-[1.03]', 'shadow-md'
+        );
+        btn.classList.add('border-slate-200', 'bg-slate-50/70');
+      });
+
+      popBalloonBtn.disabled = true;
+      popBalloonBtn.className =
+        'w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl font-display text-lg font-bold tracking-wide transition-all ' +
+        'bg-slate-200 text-slate-400 border-b-4 border-slate-300 cursor-not-allowed';
+      ratingHintEl.textContent = 'Select 1, 2, or 3 above to unlock popping';
+      ratingHintEl.classList.remove('text-emerald-600');
+      ratingHintEl.classList.add('text-slate-400');
+    }
+
+    ratingOptions.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.rating, 10);
+        selectedRating = val;
+
+        // Update visual active states
+        ratingOptions.forEach(opt => {
+          const isSelected = parseInt(opt.dataset.rating, 10) === val;
+          if (isSelected) {
+            opt.classList.remove('border-slate-200', 'bg-slate-50/70');
+            opt.classList.add('border-sky-500', 'bg-sky-50', 'ring-4', 'ring-sky-200', 'scale-[1.03]', 'shadow-md');
+          } else {
+            opt.classList.remove('border-sky-500', 'bg-sky-50', 'ring-4', 'ring-sky-200', 'scale-[1.03]', 'shadow-md');
+            opt.classList.add('border-slate-200', 'bg-slate-50/70');
+          }
+        });
+
+        // Enable 'Rate and pop the balloon' button
+        popBalloonBtn.disabled = false;
+        popBalloonBtn.className =
+          'w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl font-display text-lg font-bold tracking-wide transition-all ' +
+          'bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-95 ' +
+          'text-white shadow-lg border-b-4 border-rose-700 cursor-pointer';
+
+        const candyWord = val === 1 ? '1 candy' : `${val} candies`;
+        ratingHintEl.textContent = `Ready! Popping will add ${candyWord} to the jar.`;
+        ratingHintEl.classList.remove('text-slate-400');
+        ratingHintEl.classList.add('text-emerald-600');
+      });
+    });
+
+    closeModalBtn.addEventListener('click', closeBalloonModal);
+
+    // Close modal when clicking dark backdrop outside the card
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) {
+        closeBalloonModal();
+      }
+    });
+
+    // =========================================================================
+    // 7. POPPING BALLOON & CANDY JAR ANIMATION MECHANICS
+    // =========================================================================
+    popBalloonBtn.addEventListener('click', () => {
+      if (activeBalloonId === null || !selectedRating) return;
+
+      const balloonId = activeBalloonId;
+      const candiesEarned = selectedRating;
+      const balloon = balloonsData.find(b => b.id === balloonId);
+
+      // Find balloon screen coordinates before removing it
+      const balloonEl = fieldEl.querySelector(`.balloon-wrapper[data-id="${balloonId}"]`);
+      let originX = window.innerWidth / 2;
+      let originY = window.innerHeight / 2;
+
+      if (balloonEl) {
+        const rect = balloonEl.getBoundingClientRect();
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height * 0.4;
+      }
+
+      // Close modal immediately
+      closeBalloonModal();
+
+      // Mark balloon popped & remove from DOM
+      if (balloon) {
+        balloon.popped = true;
+      }
+      if (balloonEl) {
+        balloonEl.remove();
+      }
+      updateRemainingCounter();
+
+      // Play pop sound & burst particles
+      playPopSound();
+      spawnPopParticles(originX, originY, balloon ? balloon.color : BALLOON_COLORS[0]);
+
+      // Launch 1, 2, or 3 candies flying from popped balloon into the jar
+      launchCandiesToJar(originX, originY, candiesEarned);
+    });
+
+    function spawnPopParticles(x, y, colorObj) {
+      const particleCount = 14;
+      for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement('div');
+        p.className = 'pop-particle';
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.3;
+        const dist = 42 + Math.random() * 48;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        const size = 7 + Math.random() * 7;
+
+        p.style.left = `${x - size / 2}px`;
+        p.style.top = `${y - size / 2}px`;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.backgroundColor = i % 2 === 0 ? colorObj.fill : colorObj.light;
+        p.style.setProperty('--tx', `${tx}px`);
+        p.style.setProperty('--ty', `${ty}px`);
+
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 600);
+      }
+    }
+
+    function launchCandiesToJar(startX, startY, count) {
+      const jarRect = jarVisualEl.getBoundingClientRect();
+      const targetX = jarRect.left + jarRect.width * 0.5;
+      const targetY = jarRect.top + jarRect.height * 0.35;
+
+      for (let i = 0; i < count; i++) {
+        const candyColor = CANDY_COLORS[(totalCandies + i) % CANDY_COLORS.length];
+        const delayMs = i * 130;
+
+        setTimeout(() => {
+          const flyer = document.createElement('div');
+          flyer.className = 'flying-candy';
+          const offsetX = (i - (count - 1) / 2) * 26;
+          flyer.style.left = `${startX + offsetX - 16}px`;
+          flyer.style.top = `${startY - 16}px`;
+          flyer.innerHTML = `
+            <svg width="34" height="22" viewBox="0 0 34 22">
+              <polygon points="0,3 8,11 0,19" fill="${candyColor.wrapper}" />
+              <polygon points="34,3 26,11 34,19" fill="${candyColor.wrapper}" />
+              <ellipse cx="17" cy="11" rx="10" ry="8" fill="${candyColor.body}" stroke="#ffffff" stroke-width="1.5" />
+              <path d="M 13 4 Q 17 11 13 18" stroke="${candyColor.stripe}" stroke-width="2.2" fill="none" />
+              <path d="M 20 4 Q 24 11 20 18" stroke="${candyColor.stripe}" stroke-width="2.2" fill="none" />
+            </svg>
+          `;
+          document.body.appendChild(flyer);
+
+          // Trigger flight transition on next frame
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              flyer.style.left = `${targetX - 16}px`;
+              flyer.style.top = `${targetY - 10}px`;
+              flyer.style.transform = `scale(0.65) rotate(${240 + i * 60}deg)`;
+            });
+          });
+
+          // On arrival in jar
+          setTimeout(() => {
+            flyer.remove();
+            totalCandies += 1;
+            candyCountEl.textContent = totalCandies;
+            addCandyInsideJarSVG(totalCandies - 1, candyColor);
+            playCandyClinkSound(0);
+
+            // Bounce the jar
+            jarVisualEl.classList.remove('jar-bounce');
+            void jarVisualEl.offsetWidth; // trigger reflow
+            jarVisualEl.classList.add('jar-bounce');
+
+            // Check if all 31 balloons are popped after the last candy lands
+            if (i === count - 1) {
+              checkGameCompletion();
+            }
+          }, 720);
+        }, delayMs);
+      }
+    }
+
+    /**
+     * Stacks colorful wrapped sweets neatly inside the SVG jar interior
+     * up to the maximum possible 93 candies (31 balloons * 3 max rating).
+     */
+    function addCandyInsideJarSVG(index, candyColor) {
+      // Jar interior spans roughly x: 24..136 (width 112), y: 56..182 (height 126)
+      // At 8 candies per row across ~12 rows, 93 candies fill the jar nicely to the top!
+      const perRow = 8;
+      const row = Math.floor(index / perRow);
+      const col = index % perRow;
+
+      // Slight brick-layer offset on alternating rows
+      const rowOffset = (row % 2 === 1) ? 5 : 0;
+      const spacingX = 13.2;
+      const spacingY = 10.2;
+
+      const jitterX = ((index * 17) % 5) - 2;
+      const jitterY = ((index * 29) % 3) - 1;
+
+      const cx = 31 + col * spacingX + rowOffset + jitterX;
+      const cy = 178 - row * spacingY + jitterY;
+      const rot = ((index * 47) % 70) - 35;
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${cx}, ${cy}) rotate(${rot})`);
+
+      // Wrapper tails
+      const leftTail = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      leftTail.setAttribute('points', '-10,-4 -5,0 -10,4');
+      leftTail.setAttribute('fill', candyColor.wrapper);
+
+      const rightTail = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      rightTail.setAttribute('points', '10,-4 5,0 10,4');
+      rightTail.setAttribute('fill', candyColor.wrapper);
+
+      // Candy center oval
+      const body = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      body.setAttribute('cx', '0');
+      body.setAttribute('cy', '0');
+      body.setAttribute('rx', '6.5');
+      body.setAttribute('ry', '5');
+      body.setAttribute('fill', candyColor.body);
+      body.setAttribute('stroke', 'rgba(0,0,0,0.18)');
+      body.setAttribute('stroke-width', '0.8');
+
+      // Highlight stripe
+      const stripe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      stripe.setAttribute('d', 'M -2 -4.5 Q 1 0 -2 4.5');
+      stripe.setAttribute('stroke', candyColor.stripe);
+      stripe.setAttribute('stroke-width', '1.6');
+      stripe.setAttribute('fill', 'none');
+
+      g.appendChild(leftTail);
+      g.appendChild(rightTail);
+      g.appendChild(body);
+      g.appendChild(stripe);
+
+      jarCandiesLayer.appendChild(g);
+    }
+
+    function checkGameCompletion() {
+      const remaining = balloonsData.filter(b => !b.popped).length;
+      if (remaining === 0) {
+        setTimeout(() => {
+          finalCandyScoreEl.textContent = totalCandies;
+          completionModalEl.classList.remove('hidden');
+          completionModalEl.classList.add('flex');
+        }, 350);
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION, RESET & RESPONSIVE RESIZE
+    // =========================================================================
+    function initGame() {
+      // Hide modals
+      closeBalloonModal();
+      completionModalEl.classList.add('hidden');
+      completionModalEl.classList.remove('flex');
+
+      // Reset candy state
+      totalCandies = 0;
+      candyCountEl.textContent = '0';
+      jarCandiesLayer.innerHTML = '';
+
+      // Shuffle statements & assign random colors + positions
+      const shuffledStatements = shuffleArray(STATEMENTS);
+      const positions = computeBalloonPositions(shuffledStatements.length);
+
+      balloonsData = shuffledStatements.map((statement, idx) => ({
+        id: idx,
+        statement,
+        color: BALLOON_COLORS[idx % BALLOON_COLORS.length],
+        x: positions[idx].x,
+        y: positions[idx].y,
+        floatDur: (3.4 + Math.random() * 2.2).toFixed(2),
+        floatDelay: (-Math.random() * 4).toFixed(2),
+        popped: false
+      }));
+
+      renderBalloonField();
+    }
+
+    // Event Listeners for Reset, Play Again, Sound Toggle, and Resize
+    resetBtn.addEventListener('click', initGame);
+    playAgainBtn.addEventListener('click', initGame);
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) initAudio();
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const unpopped = balloonsData.filter(b => !b.popped);
+        if (unpopped.length > 0) {
+          const newPositions = computeBalloonPositions(unpopped.length);
+          unpopped.forEach((b, i) => {
+            b.x = newPositions[i].x;
+            b.y = newPositions[i].y;
+          });
+          renderBalloonField();
+        }
+      }, 180);
+    });
+
+    // Boot up on load
+    window.onload = function () {
+      createClouds();
+      initGame();
+    };
+  </script>
+</body>
+</html>
